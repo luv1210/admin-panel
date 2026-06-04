@@ -12,6 +12,36 @@ exports.loginPage = async(req,res)=>{
     }
 }
 
+exports.registerPage = async(req,res)=>{
+    try {
+        res.render('auth/register')
+    } catch (error) {
+        console.log(error)
+    }
+}
+
+exports.register = async(req,res)=>{
+    try {
+        let { name, email, password } = req.body
+        let user = await adminModel.findOne({ email: email })
+        if (user) {
+            req.flash('error', 'Email already exists')
+            return res.redirect('/user/register')
+        }
+        let hashpassword = await bcrypt.hash(password, 10)
+        await adminModel.create({
+            name,
+            email,
+            password: hashpassword
+        })
+        req.flash('success', 'Registration Success')
+        res.redirect('/user/login')
+    } catch (error) {
+        console.log(error)
+        res.redirect('/user/register')
+    }
+}
+
 
 exports.login = async(req,res)=>{
     try {
